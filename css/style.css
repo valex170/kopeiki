@@ -104,7 +104,7 @@ select:focus-visible {
 
 .header p {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 16px;
     margin-top: 5px;
 }
 
@@ -166,7 +166,7 @@ select:focus-visible {
 
 .balance-card > p {
     color: #b7d9ca;
-    font-size: 11px;
+    font-size: 16px;
     letter-spacing: 2px;
     font-weight: bold;
 }
@@ -194,11 +194,11 @@ select:focus-visible {
 
 .balance-info span {
     color: #b7d9ca;
-    font-size: 12px;
+    font-size: 16px;
 }
 
 .balance-info strong {
-    font-size: 15px;
+    font-size: 16px;
     overflow-wrap: anywhere;
 }
 
@@ -237,12 +237,12 @@ select:focus-visible {
 }
 
 .expenses-period-card .balance-info span {
-    font-size: 11px;
+    font-size: 16px;
     color: var(--muted);
 }
 
 .expenses-period-card .balance-info strong {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--accent);
 }
 
@@ -280,7 +280,7 @@ select:focus-visible {
     padding: 15px 10px;
 
     color: white;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
 
     cursor: pointer;
@@ -382,13 +382,13 @@ select:focus-visible {
 
 .expense-legend-item span:not(.expense-legend-color) {
     color: #cbd5e1;
-    font-size: 11px;
+    font-size: 16px;
     overflow-wrap: anywhere;
 }
 
 .expense-legend-item strong {
     color: #ffffff;
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 700;
     overflow-wrap: anywhere;
 }
@@ -421,7 +421,7 @@ select:focus-visible {
 .empty {
     text-align: center;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 16px;
 }
 
 .transaction-history {
@@ -436,7 +436,7 @@ select:focus-visible {
     padding: 15px;
     color: var(--accent);
     cursor: pointer;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: bold;
     list-style-position: inside;
 }
@@ -470,18 +470,18 @@ select:focus-visible {
 }
 
 .transaction-info strong {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--text);
 }
 
 .transaction-info span {
-    font-size: 11px;
+    font-size: 16px;
     color: var(--muted);
     overflow-wrap: anywhere;
 }
 
 .transaction-row > strong {
-    font-size: 14px;
+    font-size: 16px;
     white-space: nowrap;
 }
 
@@ -510,7 +510,7 @@ select:focus-visible {
     background: var(--surface-hover);
     color: #d1d5db;
 
-    font-size: 11px;
+    font-size: 16px;
     cursor: pointer;
 
     transition: background 0.2s ease;
@@ -544,7 +544,7 @@ select:focus-visible {
     border-radius: 15px;
 
     color: var(--accent);
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
 
     cursor: pointer;
@@ -581,7 +581,7 @@ select:focus-visible {
     border-bottom: 1px solid var(--border);
 
     color: var(--text);
-    font-size: 13px;
+    font-size: 16px;
 }
 
 .category-item span {
@@ -599,7 +599,7 @@ select:focus-visible {
     background: var(--surface-hover);
     color: #ffffff;
 
-    font-size: 11px;
+    font-size: 16px;
     border-radius: 8px;
 }
 
@@ -662,7 +662,7 @@ select:focus-visible {
     border: none;
 
     color: var(--muted);
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 500;
 
     padding: 9px 3px;
@@ -737,7 +737,7 @@ select:focus-visible {
 .modal-content label {
     display: block;
     color: #cbd5e1;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 600;
     margin: 15px 0 8px;
 }
@@ -754,7 +754,7 @@ select:focus-visible {
     border-radius: 12px;
 
     outline: none;
-    font-size: 14px;
+    font-size: 16px;
 
     transition:
         border-color 0.2s ease,
@@ -776,7 +776,7 @@ select:focus-visible {
     border: none;
     border-radius: 12px;
 
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
 
     cursor: pointer;
@@ -872,7 +872,7 @@ select:focus-visible {
     }
 
     .expenses-period-card .balance-info strong {
-        font-size: 12px;
+        font-size: 16px;
     }
 
     .expense-chart-layout {
@@ -881,11 +881,11 @@ select:focus-visible {
     }
 
     .expense-legend-item strong {
-        font-size: 10px;
+        font-size: 16px;
     }
 
     .expense-legend-item span:not(.expense-legend-color) {
-        font-size: 10px;
+        font-size: 16px;
     }
 }
 
@@ -932,7 +932,7 @@ select:focus-visible {
     flex: 1;
     min-width: 0;
     color: var(--text);
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
@@ -991,7 +991,7 @@ select:focus-visible {
 
     background: var(--surface-hover);
     color: var(--text);
-    font-size: 11px;
+    font-size: 16px;
     white-space: nowrap;
 }
 
@@ -1010,7 +1010,7 @@ select:focus-visible {
     }
 
     .category-item > span {
-        font-size: 12px;
+        font-size: 16px;
     }
 
     .category-color-picker {
@@ -1026,7 +1026,7 @@ select:focus-visible {
     .category-item-actions button {
         min-height: 34px;
         padding: 7px 8px;
-        font-size: 10px;
+        font-size: 16px;
     }
 }
 
@@ -1043,7 +1043,7 @@ select:focus-visible {
     border: 1px solid #344358;
     border-radius: 12px;
 
-    font-size: 14px;
+    font-size: 16px;
     color-scheme: dark;
 
     outline: none;
@@ -1128,7 +1128,7 @@ select:focus-visible {
 
 .screen-description {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.5;
     margin-top: -5px;
     margin-bottom: 20px;
@@ -1157,7 +1157,7 @@ select:focus-visible {
 }
 
 .settings-group h3 {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--accent);
     margin-bottom: 3px;
     text-align: left;
@@ -1183,12 +1183,12 @@ select:focus-visible {
 }
 
 .settings-info strong {
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .settings-info span {
     color: var(--muted);
-    font-size: 12px;
+    font-size: 16px;
 }
 
 /* ===================================
@@ -1250,7 +1250,7 @@ select:focus-visible {
 .statistics-placeholder p {
     max-width: 260px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.6;
 }
 
@@ -1306,11 +1306,11 @@ select:focus-visible {
 
     .settings-group .category-manage-btn {
         padding: 14px 12px;
-        font-size: 13px;
+        font-size: 16px;
     }
 
     .screen-description {
-        font-size: 12px;
+        font-size: 16px;
     }
 
     .transaction-row {
