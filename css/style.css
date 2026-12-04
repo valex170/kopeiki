@@ -1,7 +1,7 @@
 
 /* ===================================
    КОПЕЙКИ — PREMIUM DARK DESIGN
-   =================================== */
+=================================== */
 
 :root {
     --bg: #0b1120;
@@ -23,7 +23,9 @@
     --radius: 20px;
 }
 
-/* Общие настройки */
+/* ===================================
+   ОБЩИЕ НАСТРОЙКИ
+=================================== */
 
 * {
     margin: 0;
@@ -33,6 +35,7 @@
 
 html {
     scroll-behavior: smooth;
+    touch-action: manipulation;
 }
 
 body {
@@ -48,16 +51,21 @@ body {
     font-family: Arial, sans-serif;
     min-height: 100vh;
     line-height: 1.45;
+    touch-action: manipulation;
 }
 
 button,
 input,
-select {
+select,
+textarea {
     font: inherit;
+    font-size: 16px;
+    touch-action: manipulation;
 }
 
 button {
     -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
 }
 
 button:focus-visible,
@@ -76,17 +84,24 @@ select:focus-visible {
     display: none !important;
 }
 
-/* Главный контейнер */
+/* ===================================
+   ГЛАВНЫЙ КОНТЕЙНЕР
+=================================== */
 
 .app {
+    width: 100%;
     max-width: 500px;
     margin: 0 auto;
-    padding: 25px 20px calc(115px + env(safe-area-inset-bottom));
+
+    padding:
+        calc(25px + env(safe-area-inset-top, 0px))
+        20px
+        calc(115px + env(safe-area-inset-bottom));
 }
 
 /* ===================================
    ШАПКА
-   =================================== */
+=================================== */
 
 .header {
     display: flex;
@@ -120,7 +135,6 @@ select:focus-visible {
 
     color: var(--accent);
     border: 1px solid rgba(112, 221, 167, 0.2);
-
     border-radius: 16px;
 
     display: flex;
@@ -135,7 +149,7 @@ select:focus-visible {
 
 /* ===================================
    БАЛАНС
-   =================================== */
+=================================== */
 
 .balance-card {
     position: relative;
@@ -204,7 +218,7 @@ select:focus-visible {
 
 /* ===================================
    РАСХОДЫ ПО ПЕРИОДАМ
-   =================================== */
+=================================== */
 
 .expenses-period-card {
     background: linear-gradient(
@@ -216,6 +230,7 @@ select:focus-visible {
     border: 1px solid var(--border);
     padding: 21px;
     border-radius: var(--radius);
+
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
 
@@ -248,22 +263,58 @@ select:focus-visible {
 
 /* ===================================
    РАЗДЕЛЫ
-   =================================== */
+=================================== */
 
 .section {
     margin-bottom: 26px;
 }
 
 .section h2 {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 700;
+    line-height: 1.35;
     letter-spacing: -0.3px;
-    margin-bottom: 16px;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.app-screen {
+    display: none;
+    width: 100%;
+}
+
+.app-screen.active {
+    display: block;
+    animation: screenAppear 0.2s ease;
+}
+
+.app-screen > .section {
+    margin-bottom: 30px;
+}
+
+@keyframes screenAppear {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.screen-description {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.5;
+    margin-top: -5px;
+    margin-bottom: 20px;
 }
 
 /* ===================================
    БЫСТРЫЕ ДЕЙСТВИЯ
-   =================================== */
+=================================== */
 
 .actions {
     display: flex;
@@ -282,8 +333,6 @@ select:focus-visible {
     color: white;
     font-size: 16px;
     font-weight: bold;
-
-    cursor: pointer;
 
     transition:
         transform 0.2s ease,
@@ -328,7 +377,7 @@ select:focus-visible {
 
 /* ===================================
    ДИАГРАММА РАСХОДОВ
-   =================================== */
+=================================== */
 
 .expense-chart-layout {
     display: grid;
@@ -402,7 +451,7 @@ select:focus-visible {
 
 /* ===================================
    ИСТОРИЯ ОПЕРАЦИЙ
-   =================================== */
+=================================== */
 
 .transactions {
     background: linear-gradient(
@@ -414,7 +463,6 @@ select:focus-visible {
     border: 1px solid var(--border);
     border-radius: 18px;
     padding: 17px;
-
     min-height: 65px;
 }
 
@@ -444,8 +492,6 @@ select:focus-visible {
 .transaction-history[open] summary {
     border-bottom: 1px solid var(--border);
 }
-
-/* Операция */
 
 .transaction-row {
     display: flex;
@@ -511,8 +557,6 @@ select:focus-visible {
     color: #d1d5db;
 
     font-size: 16px;
-    cursor: pointer;
-
     transition: background 0.2s ease;
 }
 
@@ -528,7 +572,7 @@ select:focus-visible {
 
 /* ===================================
    УПРАВЛЕНИЕ КАТЕГОРИЯМИ
-   =================================== */
+=================================== */
 
 .category-manage-btn {
     width: 100%;
@@ -547,8 +591,6 @@ select:focus-visible {
     font-size: 16px;
     font-weight: bold;
 
-    cursor: pointer;
-
     transition:
         background 0.2s ease,
         border-color 0.2s ease,
@@ -564,69 +606,193 @@ select:focus-visible {
     transform: scale(0.98);
 }
 
-#categoryList {
-    margin-top: 20px;
-    max-height: 280px;
-    overflow-y: auto;
-    padding-right: 4px;
-}
-
-.category-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-
-    color: var(--text);
-    font-size: 16px;
-}
-
-.category-item span {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.category-item button {
-    flex-shrink: 0;
-    width: auto;
-    margin: 0;
-    padding: 8px 10px;
-
-    background: var(--surface-hover);
-    color: #ffffff;
-
-    font-size: 16px;
-    border-radius: 8px;
-}
-
-.category-item .delete-category {
-    background: #492c35;
-    color: #ffaaaa;
-}
-
-.category-item input[type="color"] {
-    flex-shrink: 0;
-    width: 38px;
-    height: 34px;
-    cursor: pointer;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 3px;
-    background: var(--surface);
-}
-
 #categoryType,
 #newCategory {
     margin-bottom: 5px;
 }
 
 /* ===================================
+   МОИ КАТЕГОРИИ — КАРТОЧКИ
+=================================== */
+
+#categoryList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    width: 100%;
+    margin-top: 15px;
+    margin-bottom: 5px;
+
+    max-height: 55vh;
+    overflow-y: auto;
+
+    padding: 5px 3px;
+}
+
+/* Карточка категории */
+
+#categoryList .category-item {
+    display: grid;
+
+    grid-template-columns: 42px minmax(0, 1fr) 40px;
+    grid-template-rows: auto auto;
+
+    align-items: center;
+    gap: 12px 10px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 14px;
+
+    background: linear-gradient(
+        145deg,
+        #192638,
+        #141e2d
+    );
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    color: var(--text);
+    font-size: 16px;
+}
+
+/* Иконка категории */
+
+#categoryList .category-icon-picker {
+    grid-column: 1;
+    grid-row: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: none;
+    width: 42px;
+    height: 42px;
+
+    padding: 0;
+
+    font-size: 26px;
+}
+
+/* Название категории */
+
+#categoryList .category-item > span {
+    grid-column: 2;
+    grid-row: 1;
+
+    flex: initial;
+    min-width: 0;
+
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+/* Выбор цвета */
+
+#categoryList .category-color-picker,
+#categoryList .category-item input[type="color"] {
+    grid-column: 3;
+    grid-row: 1;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    flex: none;
+    width: 38px;
+    height: 38px;
+
+    padding: 3px;
+
+    border: 2px solid #475569;
+    border-radius: 50%;
+
+    background: transparent;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+#categoryList .category-color-picker::-webkit-color-swatch-wrapper,
+#categoryList .category-item input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+#categoryList .category-color-picker::-webkit-color-swatch,
+#categoryList .category-item input[type="color"]::-webkit-color-swatch {
+    border: none;
+    border-radius: 50%;
+}
+
+#categoryList .category-color-picker::-moz-color-swatch,
+#categoryList .category-item input[type="color"]::-moz-color-swatch {
+    border: none;
+    border-radius: 50%;
+}
+
+/* Кнопки управления — нижняя строка */
+
+#categoryList .category-item-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding-top: 11px;
+    border-top: 1px solid var(--border);
+}
+
+#categoryList .category-item-actions button {
+    flex: 1;
+    max-width: 130px;
+    min-height: 40px;
+
+    width: auto;
+    margin: 0;
+    padding: 9px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: var(--surface-hover);
+    color: var(--text);
+
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+#categoryList .category-item-actions button:hover {
+    filter: brightness(1.15);
+}
+
+#categoryList .category-item-actions .delete-category {
+    background: #492c35;
+    color: #ffaaaa;
+    border-color: rgba(255, 133, 133, 0.15);
+}
+
+/* Если кнопки находятся непосредственно в карточке */
+
+#categoryList .category-item > button:not(.category-icon-picker) {
+    flex-shrink: 0;
+}
+
+/* ===================================
    НИЖНЯЯ НАВИГАЦИЯ
-   =================================== */
+=================================== */
 
 .bottom-nav {
     position: fixed;
@@ -658,6 +824,14 @@ select:focus-visible {
     flex: 1;
     min-width: 0;
 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    min-height: 54px;
+
     background: none;
     border: none;
 
@@ -668,11 +842,14 @@ select:focus-visible {
     padding: 9px 3px;
     border-radius: 11px;
 
-    cursor: pointer;
-
     transition:
         color 0.2s ease,
         background 0.2s ease;
+}
+
+.bottom-nav button span {
+    font-size: 21px;
+    line-height: 1;
 }
 
 .bottom-nav button.active {
@@ -681,9 +858,13 @@ select:focus-visible {
     font-weight: bold;
 }
 
+.bottom-nav button.active span {
+    color: var(--accent);
+}
+
 /* ===================================
    МОДАЛЬНЫЕ ОКНА
-   =================================== */
+=================================== */
 
 .modal {
     position: fixed;
@@ -707,6 +888,10 @@ select:focus-visible {
 }
 
 .modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
     background: linear-gradient(
         145deg,
         #1b293b,
@@ -728,10 +913,11 @@ select:focus-visible {
 }
 
 .modal-content h2 {
-    margin-bottom: 23px;
+    margin-bottom: 15px;
     color: var(--accent);
     font-size: 21px;
     letter-spacing: -0.4px;
+    line-height: 1.4;
 }
 
 .modal-content label {
@@ -739,7 +925,8 @@ select:focus-visible {
     color: #cbd5e1;
     font-size: 16px;
     font-weight: 600;
-    margin: 15px 0 8px;
+    margin: 13px 0 4px;
+    line-height: 1.5;
 }
 
 .modal-content input:not([type="color"]),
@@ -778,8 +965,7 @@ select:focus-visible {
 
     font-size: 16px;
     font-weight: bold;
-
-    cursor: pointer;
+    line-height: 1.4;
 
     transition:
         transform 0.15s ease,
@@ -828,209 +1014,8 @@ select:focus-visible {
 }
 
 /* ===================================
-   ПОЛОСЫ ПРОКРУТКИ
-   =================================== */
-
-#categoryList::-webkit-scrollbar,
-.modal-content::-webkit-scrollbar {
-    width: 5px;
-}
-
-#categoryList::-webkit-scrollbar-thumb,
-.modal-content::-webkit-scrollbar-thumb {
-    background: #40536a;
-    border-radius: 10px;
-}
-
-/* ===================================
-   МОБИЛЬНАЯ АДАПТАЦИЯ
-   =================================== */
-
-@media (max-width: 380px) {
-    .app {
-        padding: 20px 14px calc(110px + env(safe-area-inset-bottom));
-    }
-
-    .balance-card {
-        padding: 22px 18px;
-    }
-
-    .balance-card h2 {
-        font-size: 27px;
-    }
-
-    .expenses-period-card {
-        padding: 16px 12px;
-    }
-
-    .expenses-period-card .balance-info {
-        gap: 6px;
-    }
-
-    .expenses-period-card .balance-info div {
-        padding: 10px 6px;
-    }
-
-    .expenses-period-card .balance-info strong {
-        font-size: 16px;
-    }
-
-    .expense-chart-layout {
-        gap: 8px;
-        padding: 12px 8px;
-    }
-
-    .expense-legend-item strong {
-        font-size: 16px;
-    }
-
-    .expense-legend-item span:not(.expense-legend-color) {
-        font-size: 16px;
-    }
-}
-
-@media (max-width: 330px) {
-    .expense-chart-layout {
-        grid-template-columns: 1fr;
-    }
-
-    #expenseChart {
-        max-width: 210px;
-    }
-
-    .expense-chart-legend {
-        width: 100%;
-    }
-}
-
-/* ===================================
-   КАТЕГОРИИ — МОБИЛЬНЫЙ ДИЗАЙН
-   =================================== */
-
-#categoryList {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    max-height: 55vh;
-    overflow-y: auto;
-    padding: 4px 3px;
-}
-
-.category-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    min-width: 0;
-    padding: 13px 8px;
-    border-bottom: 1px solid var(--border);
-    border-radius: 10px;
-}
-
-.category-item > span {
-    flex: 1;
-    min-width: 0;
-    color: var(--text);
-    font-size: 16px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-/* Круглый выбор цвета */
-
-.category-color-picker {
-    appearance: none;
-    -webkit-appearance: none;
-
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-
-    padding: 3px;
-    border: 2px solid #475569;
-    border-radius: 50%;
-
-    background: transparent;
-    overflow: hidden;
-    cursor: pointer;
-}
-
-.category-color-picker::-webkit-color-swatch-wrapper {
-    padding: 0;
-}
-
-.category-color-picker::-webkit-color-swatch {
-    border: none;
-    border-radius: 50%;
-}
-
-.category-color-picker::-moz-color-swatch {
-    border: none;
-    border-radius: 50%;
-}
-
-/* Кнопки управления */
-
-.category-item-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-shrink: 0;
-    gap: 6px;
-}
-
-.category-item-actions button {
-    width: auto;
-    min-height: 36px;
-    margin: 0;
-    padding: 8px 10px;
-
-    border: 1px solid var(--border);
-    border-radius: 9px;
-
-    background: var(--surface-hover);
-    color: var(--text);
-    font-size: 16px;
-    white-space: nowrap;
-}
-
-.category-item-actions .delete-category {
-    background: #492c35;
-    color: #ffaaaa;
-    border-color: rgba(255, 133, 133, 0.15);
-}
-
-/* Маленькие экраны */
-
-@media (max-width: 380px) {
-    .category-item {
-        gap: 7px;
-        padding: 12px 4px;
-    }
-
-    .category-item > span {
-        font-size: 16px;
-    }
-
-    .category-color-picker {
-        flex-basis: 36px;
-        width: 36px;
-        height: 36px;
-    }
-
-    .category-item-actions {
-        gap: 4px;
-    }
-
-    .category-item-actions button {
-        min-height: 34px;
-        padding: 7px 8px;
-        font-size: 16px;
-    }
-}
-
-/* Выпадающий список типа категории */
+   ВЫПАДАЮЩИЙ СПИСОК КАТЕГОРИЙ
+=================================== */
 
 #categoryType {
     width: 100%;
@@ -1062,81 +1047,8 @@ select:focus-visible {
 }
 
 /* ===================================
-   ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ
-   =================================== */
-
-.app-screen {
-    display: none;
-}
-
-.app-screen.active {
-    display: block;
-    animation: screenAppear 0.2s ease;
-}
-
-@keyframes screenAppear {
-    from {
-        opacity: 0;
-        transform: translateY(5px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Нижняя навигация */
-
-.bottom-nav button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    min-height: 54px;
-}
-
-.bottom-nav button span {
-    font-size: 21px;
-    line-height: 1;
-}
-
-.bottom-nav button.active span {
-    color: #70dda7;
-}
-
-/* ===================================
-   ОБЩЕЕ ВЫРАВНИВАНИЕ ЭКРАНОВ
-   =================================== */
-
-.app-screen {
-    width: 100%;
-}
-
-.app-screen > .section {
-    margin-bottom: 30px;
-}
-
-.section h2 {
-    font-size: 19px;
-    line-height: 1.35;
-    margin-bottom: 15px;
-    text-align: left;
-    letter-spacing: -0.3px;
-}
-
-.screen-description {
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.5;
-    margin-top: -5px;
-    margin-bottom: 20px;
-}
-
-/* ===================================
    НАСТРОЙКИ
-   =================================== */
+=================================== */
 
 .settings-group {
     display: flex;
@@ -1192,8 +1104,8 @@ select:focus-visible {
 }
 
 /* ===================================
-   ИСТОРИЯ ОПЕРАЦИЙ
-   =================================== */
+   ИСТОРИЯ ОПЕРАЦИЙ — ОТДЕЛЬНЫЙ ЭКРАН
+=================================== */
 
 #screen-history .transactions {
     padding: 18px;
@@ -1214,7 +1126,7 @@ select:focus-visible {
 
 /* ===================================
    СТАТИСТИКА
-   =================================== */
+=================================== */
 
 .statistics-placeholder {
     display: flex;
@@ -1255,44 +1167,81 @@ select:focus-visible {
 }
 
 /* ===================================
-   ОКНА И ФОРМЫ
-   =================================== */
+   ПОЛОСЫ ПРОКРУТКИ
+=================================== */
 
-.modal-content {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+#categoryList::-webkit-scrollbar,
+.modal-content::-webkit-scrollbar {
+    width: 5px;
 }
 
-.modal-content h2 {
-    line-height: 1.4;
-    margin-bottom: 15px;
-}
-
-.modal-content label {
-    margin-top: 13px;
-    margin-bottom: 4px;
-    line-height: 1.5;
-}
-
-.modal-content button {
-    line-height: 1.4;
-}
-
-#categoryList {
-    margin-top: 15px;
-    margin-bottom: 5px;
+#categoryList::-webkit-scrollbar-thumb,
+.modal-content::-webkit-scrollbar-thumb {
+    background: #40536a;
+    border-radius: 10px;
 }
 
 /* ===================================
-   МОБИЛЬНОЕ ВЫРАВНИВАНИЕ
-   =================================== */
+   МОБИЛЬНАЯ АДАПТАЦИЯ
+=================================== */
+
+@media (max-width: 480px) {
+    #categoryList .category-item {
+        gap: 10px 7px;
+        padding: 12px 10px;
+    }
+
+    #categoryList .category-item-actions {
+        gap: 6px;
+    }
+
+    #categoryList .category-item-actions button {
+        padding: 8px 9px;
+        font-size: 14px;
+    }
+}
 
 @media (max-width: 380px) {
-
     .app {
         padding-left: 14px;
         padding-right: 14px;
+    }
+
+    .balance-card {
+        padding: 22px 18px;
+    }
+
+    .balance-card h2 {
+        font-size: 27px;
+    }
+
+    .expenses-period-card {
+        padding: 16px 12px;
+    }
+
+    .expenses-period-card .balance-info {
+        gap: 6px;
+    }
+
+    .expenses-period-card .balance-info div {
+        padding: 10px 6px;
+    }
+
+    .expenses-period-card .balance-info strong {
+        font-size: 16px;
+    }
+
+    .expense-chart-layout {
+        gap: 8px;
+        padding: 12px 8px;
+    }
+
+    .expense-legend-item strong {
+        font-size: 16px;
+    }
+
+    .expense-legend-item span:not(.expense-legend-color) {
+        font-size: 16px;
     }
 
     .section h2 {
@@ -1320,133 +1269,42 @@ select:focus-visible {
     .modal-content {
         padding: 20px;
     }
-}
-/* Безопасная область iPhone */
-.app {
-    padding-top: calc(25px + env(safe-area-inset-top, 0px));
-}
-/* Отключение масштабирования при двойном нажатии */
-html {
-    touch-action: manipulation;
-}
 
-body {
-    touch-action: manipulation;
-}
-
-/* Запрет автоматического увеличения при фокусе на полях */
-input,
-select,
-textarea,
-button {
-    touch-action: manipulation;
-    font-size: 16px;
-}
-
-/* ===================================
-   МОИ КАТЕГОРИИ — ВЕРТИКАЛЬНЫЙ СПИСОК
-=================================== */
-
-#categoryList {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-}
-
-#categoryList .category-item {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: nowrap;
-    gap: 10px;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    border-radius: 12px;
-}
-
-#categoryList .category-icon-picker {
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 25px;
-    padding: 0;
-}
-
-#categoryList .category-item > span {
-    flex: 1;
-    min-width: 0;
-    text-align: left;
-    overflow-wrap: anywhere;
-}
-
-#categoryList .category-color-picker {
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
-}
-
-#categoryList .category-item-actions {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 6px;
-}
-
-#categoryList .category-item-actions button {
-    white-space: nowrap;
-    padding: 8px 10px;
-}
-
-@media (max-width: 480px) {
     #categoryList .category-item {
-        gap: 7px;
-        padding: 10px 8px;
+        grid-template-columns: 38px minmax(0, 1fr) 36px;
+        gap: 10px 7px;
+        padding: 11px 9px;
+    }
+
+    #categoryList .category-icon-picker {
+        width: 38px;
+        height: 38px;
+        font-size: 24px;
+    }
+
+    #categoryList .category-color-picker,
+    #categoryList .category-item input[type="color"] {
+        width: 34px;
+        height: 34px;
     }
 
     #categoryList .category-item-actions button {
-        font-size: 12px;
+        min-height: 36px;
         padding: 7px 8px;
+        font-size: 13px;
     }
 }
-/* МОИ КАТЕГОРИИ — КНОПКИ СНИЗУ */
 
-#categoryList .category-item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-}
+@media (max-width: 330px) {
+    .expense-chart-layout {
+        grid-template-columns: 1fr;
+    }
 
-/* Иконка, название и цвет сверху */
-#categoryList .category-icon-picker {
-    order: 1;
-}
+    #expenseChart {
+        max-width: 210px;
+    }
 
-#categoryList .category-item > span {
-    order: 2;
-    flex: 1;
-}
-
-#categoryList .category-color-picker {
-    order: 3;
-}
-
-/* Кнопки отдельной строкой снизу */
-#categoryList .category-item-actions {
-    order: 4;
-    flex: 0 0 100%;
-    display: flex;
-    justify-content: flex-end;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255,255,255,0.1);
-}
-
-#categoryList .category-item-actions button {
-    flex: 1;
-    max-width: 120px;
+    .expense-chart-legend {
+        width: 100%;
+    }
 }
