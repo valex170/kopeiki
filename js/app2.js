@@ -320,10 +320,112 @@ const categoryList =
     document.getElementById("categoryList");
 
 
-// Форматирование тенге
-function formatMoney(value) {
-    return new Intl.NumberFormat("ru-RU").format(value) + " ₸";
-}
+// ===================================
+// КОЛЬЦЕВАЯ ДИАГРАММА РАСХОДОВ
+// ===================================
+
+function renderExpenseChart() {
+    const canvas = expenseChartCanvas;
+    const legend = expenseChartLegend;
+    const empty = expenseChartEmpty;
+
+    if (!canvas || !legend || !empty) return;
+
+    const currentMonth = today().slice(0, 7);
+    const totals = new Map();
+
+    transactions.forEach(item => {
+        if (
+            item.type !== "expense" ||
+            !item.date ||
+            item.date.slice(0, 7) !== currentMonth
+        ) {
+            return;
+        }
+
+        const category = item.category || "Без категории";
+        const amount = Number(item.amount) || 0;
+
+        totals.set(
+            category,
+            (totals.get(category) || 0) + amount
+        );
+    });
+
+    const categoryNames = [
+        ...(categories.expense || [])
+    ];
+
+    totals.forEach((value, category) => {
+        if (!categoryNames.includes(category)) {
+            categoryNames.push(category);
+        }
+    });
+
+    const data = categoryNames
+        .filter(category => totals.has(category))
+        .map((category, index) => ({
+            category,
+            amount: totals.get(category),
+            color: getCategoryColor(category, index)
+        }))
+        .filter(item => item.amount > 0);
+
+    const total = data.reduce(
+        (sum, item) => sum + item.amount,
+        0
+    );
+
+    const context = canvas.getContext("2d");
+
+    if (!context) return;
+
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    legend.innerHTML = "";
+
+    if (total === 0) {
+        canvas.style.display = "none";
+        legend.style.display = "none";
+        empty.hidden = false;
+        return;
+    }
+
+    canvas.style.display = "block";
+    legend.style.display = "flex";
+    empty.hidden = true;
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = 105;
+
+    let startAngle = -Math.PI / 2;
+
+    data.forEach(item => {
+        const angle = item.amount / total * Math.PI * 2;
+
+        context.beginPath();
+        context.arc(
+            centerX,
+            centerY,
+            radius,
+            startAngle,
+            startAngle + angle
+        );
+
+        context.strokeStyle = item.color;
+        context.lineWidth = 42;
+        context.lineCap = "butt";
+        context.stroke();
+
+        startAngle += angle;
+    });
+
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+
+    context.fillStyle = "#FFF";
+    context.font = "22px Arial";
+    context.fillText(
         "Расходы",
         centerX,
         centerY - 15
@@ -337,7 +439,6 @@ function formatMoney(value) {
         centerY + 16
     );
 
-    // Формируем легенду
     data.forEach(item => {
         const percentage = (
             item.amount / total * 100
@@ -351,7 +452,8 @@ function formatMoney(value) {
         color.style.backgroundColor = item.color;
 
         const name = document.createElement("span");
-        name.textContent = `${getCategoryIcon("expense", item.category)}  ${item.category}`;
+        name.textContent =
+            `${getCategoryIcon("expense", item.category)}  ${item.category}`;
 
         const value = document.createElement("strong");
         value.textContent =
