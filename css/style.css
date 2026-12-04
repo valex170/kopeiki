@@ -1342,3 +1342,74 @@ button {
     touch-action: manipulation;
     font-size: 16px;
 }
+
+/* ===================================
+   МОИ КАТЕГОРИИ — ВЕРТИКАЛЬНЫЙ СПИСОК
+=================================== */
+
+#categoryList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+#categoryList .category-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+#categoryList .category-icon-picker {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    padding: 0;
+}
+
+#categoryList .category-item > span {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+#categoryList .category-color-picker {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+}
+
+#categoryList .category-item-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+}
+
+#categoryList .category-item-actions button {
+    white-space: nowrap;
+    padding: 8px 10px;
+}
+
+@media (max-width: 480px) {
+    #categoryList .category-item {
+        gap: 7px;
+        padding: 10px 8px;
+    }
+
+    #categoryList .category-item-actions button {
+        font-size: 12px;
+        padding: 7px 8px;
+    }
+}
