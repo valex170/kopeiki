@@ -1,8 +1,12 @@
+
 // ===================================
 // КОПЕЙКИ — УЧЁТ ФИНАНСОВ
 // ===================================
 
-// Категории по умолчанию
+// ===================================
+// КАТЕГОРИИ ПО УМОЛЧАНИЮ
+// ===================================
+
 const defaultCategories = {
     income: [
         "Зарплата на заводе",
@@ -25,30 +29,42 @@ const defaultCategories = {
     ]
 };
 
-// Загрузка сохранённых данных
+// ===================================
+// ЗАГРУЗКА ДАННЫХ
+// ===================================
+
 function loadStorage(key, fallback) {
     try {
         const saved = localStorage.getItem(key);
         return saved ? JSON.parse(saved) : fallback;
     } catch (error) {
+        console.error("Ошибка загрузки:", key, error);
         return fallback;
     }
 }
 
-let categories = loadStorage(
-    "kopeiki_categories",
-    defaultCategories
-);
+let categories = loadStorage("kopeiki_categories", defaultCategories);
 
+if (
+    !categories ||
+    typeof categories !== "object" ||
+    !Array.isArray(categories.income) ||
+    !Array.isArray(categories.expense)
+) {
+    categories = JSON.parse(JSON.stringify(defaultCategories));
+}
+
+let transactions = loadStorage("kopeiki_transactions", []);
+
+if (!Array.isArray(transactions)) {
+    transactions = [];
+}
 
 // ===================================
-// ЦВЕТА КАТЕГОРИЙ РАСХОДОВ
+// ЦВЕТА КАТЕГОРИЙ
 // ===================================
 
-let categoryColors = loadStorage(
-    "kopeiki_category_colors",
-    {}
-);
+let categoryColors = loadStorage("kopeiki_category_colors", {});
 
 if (
     !categoryColors ||
@@ -58,7 +74,6 @@ if (
     categoryColors = {};
 }
 
-// Цвета по умолчанию
 const defaultExpenseColors = [
     "#22C55E",
     "#3B82F6",
@@ -73,7 +88,6 @@ const defaultExpenseColors = [
     "#D946EF"
 ];
 
-// Получение цвета категории
 function getCategoryColor(category, index = 0) {
     const savedColor = categoryColors[category];
 
@@ -89,7 +103,6 @@ function getCategoryColor(category, index = 0) {
     ];
 }
 
-// Сохранение цветов
 function saveCategoryColors() {
     localStorage.setItem(
         "kopeiki_category_colors",
@@ -97,16 +110,11 @@ function saveCategoryColors() {
     );
 }
 
-
 // ===================================
 // ИКОНКИ КАТЕГОРИЙ
 // ===================================
 
-// Иконки хранятся отдельно от цветов диаграммы
-let categoryIcons = loadStorage(
-    "kopeiki_category_icons",
-    {}
-);
+let categoryIcons = loadStorage("kopeiki_category_icons", {});
 
 if (
     !categoryIcons ||
@@ -143,16 +151,14 @@ function chooseCategoryIcon(type, category) {
         .join("   ");
 
     const answer = prompt(
-        `Выбери иконку для «${category}». Введи сам символ или номер из списка:\n${choices}`,
+        `Выбери иконку для «${category}». Введи символ или номер:\n${choices}`,
         current
     );
 
     if (answer === null) return;
 
     const value = answer.trim();
-
-    const byNumber =
-        availableCategoryIcons[Number(value) - 1];
+    const byNumber = availableCategoryIcons[Number(value) - 1];
 
     const icon = byNumber ||
         (Array.from(value).length <= 4 ? value : "");
@@ -169,15 +175,42 @@ function chooseCategoryIcon(type, category) {
     renderApp();
 }
 
+// ===================================
+// СОХРАНЕНИЕ ДАННЫХ
+// ===================================
 
-let transactions = loadStorage(
-    "kopeiki_transactions",
-    []
-);
+function saveData() {
+    localStorage.setItem(
+        "kopeiki_transactions",
+        JSON.stringify(transactions)
+    );
+}
 
-let currentType = "income";
-let editingTransactionId = null;
+function saveCategories() {
+    localStorage.setItem(
+        "kopeiki_categories",
+        JSON.stringify(categories)
+    );
+}
 
+// ===================================
+// ФОРМАТИРОВАНИЕ
+// ===================================
+
+function formatMoney(value) {
+    return new Intl.NumberFormat("ru-RU", {
+        maximumFractionDigits: 2
+    }).format(Number(value) || 0) + " ₸";
+}
+
+function today() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset();
+
+    return new Date(now.getTime() - offset * 60000)
+        .toISOString()
+        .slice(0, 10);
+}
 
 // ===================================
 // ЭЛЕМЕНТЫ ПРИЛОЖЕНИЯ
@@ -191,8 +224,32 @@ const categorySelect = document.getElementById("category");
 const dateInput = document.getElementById("date");
 const commentInput = document.getElementById("comment");
 
+const balanceElement = document.getElementById("balance");
+const incomeElement = document.getElementById("income");
+const expensesElement = document.getElementById("expenses");
 
-// Переключатель типа операции
+const expenseDayElement = document.getElementById("expenseDay");
+const expenseWeekElement = document.getElementById("expenseWeek");
+const expenseMonthElement = document.getElementById("expenseMonth");
+
+const transactionsElement = document.getElementById("transactions");
+
+const expenseChartCanvas = document.getElementById("expenseChart");
+const expenseChartLegend = document.getElementById("expenseChartLegend");
+const expenseChartEmpty = document.getElementById("expenseChartEmpty");
+
+const categoryModal = document.getElementById("categoryModal");
+const categoryType = document.getElementById("categoryType");
+const newCategoryInput = document.getElementById("newCategory");
+const categoryList = document.getElementById("categoryList");
+
+let currentType = "income";
+let editingTransactionId = null;
+
+// ===================================
+// ПЕРЕКЛЮЧАТЕЛЬ ТИПА ОПЕРАЦИИ
+// ===================================
+
 document.querySelectorAll(".operation-type-field")
     .forEach(element => element.remove());
 
@@ -202,27 +259,20 @@ document.querySelectorAll("#operationType")
 document.querySelectorAll('label[for="operationType"]')
     .forEach(element => element.remove());
 
-
-// Создаём новый переключатель
 const operationTypeField = document.createElement("div");
-
-operationTypeField.className =
-    "form-group operation-type-field";
-
+operationTypeField.className = "form-group operation-type-field";
 operationTypeField.style.display = "block";
 operationTypeField.style.width = "100%";
 operationTypeField.style.boxSizing = "border-box";
 operationTypeField.style.marginBottom = "12px";
 
 const operationTypeLabel = document.createElement("label");
-
 operationTypeLabel.htmlFor = "operationType";
 operationTypeLabel.textContent = "Тип операции";
 operationTypeLabel.style.display = "block";
 operationTypeLabel.style.marginBottom = "6px";
 
 const operationTypeSelect = document.createElement("select");
-
 operationTypeSelect.id = "operationType";
 operationTypeSelect.className = categorySelect.className;
 
@@ -240,11 +290,7 @@ operationTypeField.append(
     operationTypeSelect
 );
 
-
-// Размещаем переключатель внутри окна операции
-const categoryLabel = modal.querySelector(
-    'label[for="category"]'
-);
+const categoryLabel = modal.querySelector('label[for="category"]');
 
 const categoryGroup = categoryLabel
     ? categoryLabel.closest(".form-group")
@@ -259,22 +305,16 @@ if (
         operationTypeField,
         categoryGroup
     );
-
-} else if (
-    categoryLabel &&
-    modal.contains(categoryLabel)
-) {
+} else if (categoryLabel && modal.contains(categoryLabel)) {
     categoryLabel.parentNode.insertBefore(
         operationTypeField,
         categoryLabel
     );
-
 } else if (modal.contains(categorySelect)) {
     categorySelect.parentNode.insertBefore(
         operationTypeField,
         categorySelect
     );
-
 } else {
     const modalContent =
         modal.querySelector(".modal-content, .modal-body") || modal;
@@ -282,46 +322,8 @@ if (
     modalContent.appendChild(operationTypeField);
 }
 
-
 // ===================================
-// ОСТАЛЬНЫЕ ЭЛЕМЕНТЫ
-// ===================================
-
-const balanceElement = document.getElementById("balance");
-const incomeElement = document.getElementById("income");
-const expensesElement = document.getElementById("expenses");
-
-const expenseDayElement = document.getElementById("expenseDay");
-const expenseWeekElement = document.getElementById("expenseWeek");
-const expenseMonthElement = document.getElementById("expenseMonth");
-
-const transactionsElement =
-    document.getElementById("transactions");
-
-const expenseChartCanvas =
-    document.getElementById("expenseChart");
-
-const expenseChartLegend =
-    document.getElementById("expenseChartLegend");
-
-const expenseChartEmpty =
-    document.getElementById("expenseChartEmpty");
-
-const categoryModal =
-    document.getElementById("categoryModal");
-
-const categoryType =
-    document.getElementById("categoryType");
-
-const newCategoryInput =
-    document.getElementById("newCategory");
-
-const categoryList =
-    document.getElementById("categoryList");
-
-
-// ===================================
-// КОЛЬЦЕВАЯ ДИАГРАММА РАСХОДОВ
+// КОЛЬЦЕВАЯ ДИАГРАММА
 // ===================================
 
 function renderExpenseChart() {
@@ -352,9 +354,7 @@ function renderExpenseChart() {
         );
     });
 
-    const categoryNames = [
-        ...(categories.expense || [])
-    ];
+    const categoryNames = [...(categories.expense || [])];
 
     totals.forEach((value, category) => {
         if (!categoryNames.includes(category)) {
@@ -425,11 +425,7 @@ function renderExpenseChart() {
 
     context.fillStyle = "#FFF";
     context.font = "22px Arial";
-    context.fillText(
-        "Расходы",
-        centerX,
-        centerY - 15
-    );
+    context.fillText("Расходы", centerX, centerY - 15);
 
     context.fillStyle = "#fff";
     context.font = "bold 28px Arial";
@@ -457,41 +453,17 @@ function renderExpenseChart() {
 
         const value = document.createElement("strong");
         value.textContent =
-            formatMoney(item.amount) +
-            " · " + percentage + "%";
+            formatMoney(item.amount) + " · " + percentage + "%";
 
         row.append(color, name, value);
         legend.appendChild(row);
     });
 }
 
+// ===================================
+// СПИСОК КАТЕГОРИЙ В ОПЕРАЦИИ
+// ===================================
 
-// Сегодняшняя дата
-function today() {
-    const now = new Date();
-    const offset = now.getTimezoneOffset();
-
-    return new Date(now.getTime() - offset * 60000)
-        .toISOString()
-        .slice(0, 10);
-}
-
-// Сохранение данных
-function saveData() {
-    localStorage.setItem(
-        "kopeiki_transactions",
-        JSON.stringify(transactions)
-    );
-}
-
-function saveCategories() {
-    localStorage.setItem(
-        "kopeiki_categories",
-        JSON.stringify(categories)
-    );
-}
-
-// Обновление списка категорий
 function updateOperationCategories() {
     categorySelect.innerHTML =
         '<option value="">Выбери категорию</option>';
@@ -500,13 +472,17 @@ function updateOperationCategories() {
         const option = document.createElement("option");
 
         option.value = category;
-        option.textContent = `${getCategoryIcon(currentType, category)}  ${category}`;
+        option.textContent =
+            `${getCategoryIcon(currentType, category)}  ${category}`;
 
         categorySelect.appendChild(option);
     });
 }
 
-// Открытие окна операции
+// ===================================
+// ОТКРЫТИЕ И ЗАКРЫТИЕ ОКНА
+// ===================================
+
 function openModal(type, transaction = null) {
     currentType = type;
 
@@ -529,7 +505,6 @@ function openModal(type, transaction = null) {
         categorySelect.value = transaction.category || "";
         commentInput.value = transaction.comment || "";
         dateInput.value = transaction.date || today();
-
     } else {
         amountInput.value = "";
         categorySelect.value = "";
@@ -540,18 +515,15 @@ function openModal(type, transaction = null) {
     modal.classList.remove("hidden");
 }
 
-// Закрытие окна операции
 function closeModal() {
     modal.classList.add("hidden");
     editingTransactionId = null;
 }
 
-// Смена типа операции
 operationTypeSelect.addEventListener("change", () => {
     const previousCategory = categorySelect.value;
 
     currentType = operationTypeSelect.value;
-
     updateOperationCategories();
 
     categorySelect.value =
@@ -566,7 +538,6 @@ operationTypeSelect.addEventListener("change", () => {
             : "Новый расход";
 });
 
-// Кнопки дохода и расхода
 document.querySelector(".income-btn")
     .addEventListener("click", () => openModal("income"));
 
@@ -594,7 +565,7 @@ document.getElementById("saveOperation")
             return;
         }
 
-        if (type !== "income" && type !== "expense") {
+        if (!["income", "expense"].includes(type)) {
             alert("Выбери тип операции!");
             return;
         }
@@ -611,9 +582,7 @@ document.getElementById("saveOperation")
 
         currentType = type;
 
-        // Редактирование существующей операции
         if (editingTransactionId !== null) {
-
             const index = transactions.findIndex(
                 item => item.id === editingTransactionId
             );
@@ -631,10 +600,7 @@ document.getElementById("saveOperation")
                 date,
                 comment
             };
-
         } else {
-
-            // Создание новой операции
             transactions.push({
                 id: Date.now(),
                 type,
@@ -656,32 +622,25 @@ document.getElementById("saveOperation")
 // УПРАВЛЕНИЕ КАТЕГОРИЯМИ
 // ===================================
 
-// Открыть управление категориями
 document.getElementById("manageCategories")
     .addEventListener("click", () => {
-
         categoryModal.classList.remove("hidden");
         renderCategories();
     });
 
-// Закрыть управление категориями
 document.getElementById("closeCategoryModal")
     .addEventListener("click", () => {
         categoryModal.classList.add("hidden");
     });
 
-// Переключение доходов и расходов
 categoryType.addEventListener("change", renderCategories);
 
-// Показать категории
 function renderCategories() {
-
     const type = categoryType.value;
 
     categoryList.innerHTML = "";
 
-    categories[type].forEach((category, index) => {
-
+    (categories[type] || []).forEach((category, index) => {
         const item = document.createElement("div");
         item.className = "category-item";
 
@@ -694,8 +653,14 @@ function renderCategories() {
         iconButton.className = "category-icon-picker";
         iconButton.textContent = getCategoryIcon(type, category);
         iconButton.title = "Выбрать иконку";
-        iconButton.setAttribute("aria-label", `Иконка категории ${category}`);
-        iconButton.addEventListener("click", () => chooseCategoryIcon(type, category));
+        iconButton.setAttribute(
+            "aria-label",
+            `Иконка категории ${category}`
+        );
+
+        iconButton.addEventListener("click", () => {
+            chooseCategoryIcon(type, category);
+        });
 
         const name = document.createElement("span");
         name.textContent = category;
@@ -706,7 +671,7 @@ function renderCategories() {
         const editButton = document.createElement("button");
         editButton.textContent = "Изменить";
         editButton.type = "button";
-              editButton.dataset.action = "edit";
+        editButton.dataset.action = "edit";
         editButton.dataset.index = index;
 
         const deleteButton = document.createElement("button");
@@ -718,7 +683,6 @@ function renderCategories() {
 
         buttons.append(editButton, deleteButton);
 
-        // Выбор цвета категории расхода
         if (type === "expense") {
             const colorInput = document.createElement("input");
 
@@ -734,7 +698,6 @@ function renderCategories() {
             });
 
             item.append(iconButton, name, colorInput, buttons);
-
         } else {
             item.append(iconButton, name, buttons);
         }
@@ -743,7 +706,7 @@ function renderCategories() {
     });
 }
 
-// Добавить категорию
+// Добавление категории
 document.getElementById("addCategory")
     .addEventListener("click", () => {
 
@@ -774,7 +737,6 @@ document.getElementById("addCategory")
 
 // Изменение и удаление категорий
 categoryList.addEventListener("click", event => {
-
     const button = event.target.closest("button");
 
     if (!button) return;
@@ -789,9 +751,7 @@ categoryList.addEventListener("click", event => {
 
     const oldName = categories[type][index];
 
-    // Переименование категории
     if (action === "edit") {
-
         const newName = prompt(
             "Новое название категории:",
             oldName
@@ -819,6 +779,7 @@ categoryList.addEventListener("click", event => {
 
         categories[type][index] = trimmedName;
 
+        // Перенос иконки
         const oldIconKey = `${type}:${oldName}`;
         const newIconKey = `${type}:${trimmedName}`;
 
@@ -828,7 +789,14 @@ categoryList.addEventListener("click", event => {
             saveCategoryIcons();
         }
 
-        // Обновляем старые операции
+        // Перенос цвета
+        if (type === "expense" && categoryColors[oldName]) {
+            categoryColors[trimmedName] = categoryColors[oldName];
+            delete categoryColors[oldName];
+            saveCategoryColors();
+        }
+
+        // Обновление старых операций
         transactions.forEach(item => {
             if (
                 item.type === type &&
@@ -844,9 +812,7 @@ categoryList.addEventListener("click", event => {
         renderApp();
     }
 
-    // Удаление категории
     if (action === "delete") {
-
         const confirmed = confirm(
             `Удалить категорию «${oldName}»?`
         );
@@ -854,12 +820,20 @@ categoryList.addEventListener("click", event => {
         if (!confirmed) return;
 
         categories[type].splice(index, 1);
+
         delete categoryIcons[`${type}:${oldName}`];
+
+        if (type === "expense") {
+            delete categoryColors[oldName];
+            saveCategoryColors();
+        }
+
         saveCategoryIcons();
+        saveCategories();
 
         // Старые операции остаются в истории
-        saveCategories();
         renderCategories();
+        renderApp();
     }
 });
 
@@ -868,7 +842,6 @@ categoryList.addEventListener("click", event => {
 // ===================================
 
 function renderApp() {
-
     let income = 0;
     let expenses = 0;
 
@@ -876,11 +849,9 @@ function renderApp() {
     let expenseWeek = 0;
     let expenseMonth = 0;
 
-    // Текущая дата
     const currentDate = today();
     const currentMonth = currentDate.slice(0, 7);
 
-    // Преобразование даты в формат ГГГГ-ММ-ДД
     function toISODate(date) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -889,7 +860,6 @@ function renderApp() {
         return `${year}-${month}-${day}`;
     }
 
-    // Начало недели — понедельник
     const current = new Date(currentDate + "T00:00:00");
 
     const weekStart = new Date(current);
@@ -897,7 +867,6 @@ function renderApp() {
         current.getDate() - ((current.getDay() + 6) % 7)
     );
 
-    // Конец недели — воскресенье
     const weekEnd = new Date(weekStart);
     weekEnd.setDate(weekStart.getDate() + 6);
 
@@ -905,20 +874,17 @@ function renderApp() {
     const weekEndString = toISODate(weekEnd);
 
     transactions.forEach(item => {
-
         const amount = Number(item.amount) || 0;
 
         if (item.type === "income") {
             income += amount;
-        } else {
+        } else if (item.type === "expense") {
             expenses += amount;
 
-            // Расходы за сегодня
             if (item.date === currentDate) {
                 expenseDay += amount;
             }
 
-            // Расходы за текущую неделю
             if (
                 item.date >= weekStartString &&
                 item.date <= weekEndString
@@ -926,8 +892,10 @@ function renderApp() {
                 expenseWeek += amount;
             }
 
-            // Расходы за текущий месяц
-            if (item.date && item.date.slice(0, 7) === currentMonth) {
+            if (
+                item.date &&
+                item.date.slice(0, 7) === currentMonth
+            ) {
                 expenseMonth += amount;
             }
         }
@@ -946,7 +914,6 @@ function renderApp() {
     transactionsElement.innerHTML = "";
 
     if (transactions.length === 0) {
-
         const empty = document.createElement("p");
         empty.className = "empty";
         empty.textContent = "Пока операций нет";
@@ -957,12 +924,11 @@ function renderApp() {
 
     const sorted = [...transactions].sort(
         (a, b) =>
-            b.date.localeCompare(a.date) ||
-            b.id - a.id
+            String(b.date || "").localeCompare(String(a.date || "")) ||
+            (Number(b.id) || 0) - (Number(a.id) || 0)
     );
 
     sorted.slice(0, 10).forEach(item => {
-
         const row = document.createElement("div");
         row.className = "transaction-row";
 
@@ -970,13 +936,16 @@ function renderApp() {
         info.className = "transaction-info";
 
         const name = document.createElement("strong");
-        name.textContent = `${getCategoryIcon(item.type, item.category)}  ${item.category}`;
+        name.textContent =
+            `${getCategoryIcon(item.type, item.category)}  ${item.category}`;
 
         const details = document.createElement("span");
 
         details.textContent =
-            item.date.split("-").reverse().join(".") +
-            (item.comment ? " · " + item.comment : "");
+            item.date
+                ? item.date.split("-").reverse().join(".") +
+                  (item.comment ? " · " + item.comment : "")
+                : (item.comment || "");
 
         const value = document.createElement("strong");
 
@@ -989,7 +958,6 @@ function renderApp() {
             (item.type === "income" ? "+" : "−") +
             formatMoney(item.amount);
 
-        // Кнопки управления операцией
         const actions = document.createElement("div");
         actions.className = "transaction-actions";
 
@@ -1003,7 +971,7 @@ function renderApp() {
 
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Удалить";
-              deleteButton.type = "button";
+        deleteButton.type = "button";
         deleteButton.className = "delete-btn";
 
         deleteButton.addEventListener("click", () => {
@@ -1011,7 +979,6 @@ function renderApp() {
         });
 
         actions.append(editButton, deleteButton);
-
         info.append(name, details, actions);
         row.append(info, value);
 
@@ -1024,7 +991,6 @@ function renderApp() {
 // ===================================
 
 function editTransaction(id) {
-
     const item = transactions.find(
         transaction => transaction.id === id
     );
@@ -1039,10 +1005,7 @@ function editTransaction(id) {
 // ===================================
 
 function deleteTransaction(id) {
-
-    const confirmed = confirm(
-        "Удалить эту операцию?"
-    );
+    const confirmed = confirm("Удалить эту операцию?");
 
     if (!confirmed) return;
 
@@ -1054,9 +1017,8 @@ function deleteTransaction(id) {
     renderApp();
 }
 
-
 // ===================================
-// ЭКСПОРТ В EXCEL
+// EXCEL: ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 // ===================================
 
 function excelEscape(value) {
@@ -1074,6 +1036,7 @@ function excelColumn(number) {
 
     while (number > 0) {
         const remainder = (number - 1) % 26;
+
         result = String.fromCharCode(65 + remainder) + result;
         number = Math.floor((number - 1) / 26);
     }
@@ -1084,9 +1047,13 @@ function excelColumn(number) {
 function excelWorksheet(rows) {
     const sheetRows = rows.map((row, rowIndex) => {
         const cells = row.map((value, columnIndex) => {
-            const ref = excelColumn(columnIndex + 1) + (rowIndex + 1);
+            const ref =
+                excelColumn(columnIndex + 1) + (rowIndex + 1);
 
-            if (typeof value === "number" && Number.isFinite(value)) {
+            if (
+                typeof value === "number" &&
+                Number.isFinite(value)
+            ) {
                 return `<c r="${ref}" t="n"><v>${value}</v></c>`;
             }
 
@@ -1097,9 +1064,154 @@ function excelWorksheet(rows) {
     }).join("");
 
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-    <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-        <sheetData>${sheetRows}</sheetData>
-    </worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+    <sheetData>${sheetRows}</sheetData>
+</worksheet>`;
+}
+
+// ===================================
+// СОЗДАНИЕ ZIP-АРХИВА ДЛЯ EXCEL
+// ===================================
+
+function excelCreateZip(files) {
+    const encoder = new TextEncoder();
+
+    const crcTable = new Uint32Array(256);
+
+    for (let n = 0; n < 256; n++) {
+        let c = n;
+
+        for (let k = 0; k < 8; k++) {
+            c = (c & 1)
+                ? 0xEDB88320 ^ (c >>> 1)
+                : c >>> 1;
+        }
+
+        crcTable[n] = c >>> 0;
+    }
+
+    function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+
+        for (let i = 0; i < bytes.length; i++) {
+            crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function joinBytes(parts) {
+        const length = parts.reduce(
+            (sum, part) => sum + part.length,
+            0
+        );
+
+        const result = new Uint8Array(length);
+        let offset = 0;
+
+        parts.forEach(part => {
+            result.set(part, offset);
+            offset += part.length;
+        });
+
+        return result;
+    }
+
+    const localParts = [];
+    const centralParts = [];
+
+    let localOffset = 0;
+
+    const now = new Date();
+
+    const dosTime =
+        (now.getHours() << 11) |
+        (now.getMinutes() << 5) |
+        Math.floor(now.getSeconds() / 2);
+
+    const dosDate =
+        ((Math.max(1980, now.getFullYear()) - 1980) << 9) |
+        ((now.getMonth() + 1) << 5) |
+        now.getDate();
+
+    files.forEach(file => {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = encoder.encode(file.content);
+        const checksum = crc32(dataBytes);
+
+        // Локальный заголовок
+        const localHeader = new Uint8Array(30);
+        const localView = new DataView(localHeader.buffer);
+
+        localView.setUint32(0, 0x04034B50, true);
+        localView.setUint16(4, 20, true);
+        localView.setUint16(6, 0x0800, true);
+        localView.setUint16(8, 0, true);
+        localView.setUint16(10, dosTime, true);
+        localView.setUint16(12, dosDate, true);
+        localView.setUint32(14, checksum, true);
+        localView.setUint32(18, dataBytes.length, true);
+        localView.setUint32(22, dataBytes.length, true);
+        localView.setUint16(26, nameBytes.length, true);
+        localView.setUint16(28, 0, true);
+
+        localParts.push(
+            localHeader,
+            nameBytes,
+            dataBytes
+        );
+
+        // Центральный заголовок
+        const centralHeader = new Uint8Array(46);
+        const centralView = new DataView(centralHeader.buffer);
+
+        centralView.setUint32(0, 0x02014B50, true);
+        centralView.setUint16(4, 20, true);
+        centralView.setUint16(6, 20, true);
+        centralView.setUint16(8, 0x0800, true);
+        centralView.setUint16(10, 0, true);
+        centralView.setUint16(12, dosTime, true);
+        centralView.setUint16(14, dosDate, true);
+        centralView.setUint32(16, checksum, true);
+        centralView.setUint32(20, dataBytes.length, true);
+        centralView.setUint32(24, dataBytes.length, true);
+        centralView.setUint16(28, nameBytes.length, true);
+        centralView.setUint16(30, 0, true);
+        centralView.setUint16(32, 0, true);
+        centralView.setUint16(34, 0, true);
+        centralView.setUint16(36, 0, true);
+        centralView.setUint32(38, 0, true);
+        centralView.setUint32(42, localOffset, true);
+
+        centralParts.push(centralHeader, nameBytes);
+
+        localOffset +=
+            localHeader.length +
+            nameBytes.length +
+            dataBytes.length;
+    });
+
+    const centralDirectory = joinBytes(centralParts);
+    const localDirectory = joinBytes(localParts);
+
+    // Конец центрального каталога
+    const end = new Uint8Array(22);
+    const endView = new DataView(end.buffer);
+
+    endView.setUint32(0, 0x06054B50, true);
+    endView.setUint16(4, 0, true);
+    endView.setUint16(6, 0, true);
+    endView.setUint16(8, files.length, true);
+    endView.setUint16(10, files.length, true);
+    endView.setUint32(12, centralDirectory.length, true);
+    endView.setUint32(16, localDirectory.length, true);
+    endView.setUint16(20, 0, true);
+
+    return joinBytes([
+        localDirectory,
+        centralDirectory,
+        end
+    ]);
 }
 
 // ===================================
@@ -1107,7 +1219,6 @@ function excelWorksheet(rows) {
 // ===================================
 
 function exportKopeikiToExcel() {
-
     const operationRows = [
         ["Дата", "Тип операции", "Категория", "Сумма (₸)", "Комментарий"],
 
@@ -1127,11 +1238,10 @@ function exportKopeikiToExcel() {
         ["Тип категории", "Название категории"],
 
         ...["income", "expense"].flatMap(type =>
-            (Array.isArray(categories[type]) ? categories[type] : [])
-                .map(name => [
-                    type === "income" ? "Доход" : "Расход",
-                    name
-                ])
+            (categories[type] || []).map(name => [
+                type === "income" ? "Доход" : "Расход",
+                name
+            ])
         )
     ];
 
@@ -1208,23 +1318,23 @@ xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
     }
 }
 
-// Подключение кнопки экспорта
 document.getElementById("exportExcel")
     .addEventListener("click", exportKopeikiToExcel);
-
 
 // ===================================
 // РЕЗЕРВНОЕ КОПИРОВАНИЕ
 // ===================================
 
 function backupKopeiki() {
-
     const backup = {
         app: "kopeiki",
-        version: 1,
+        version: 2,
         createdAt: new Date().toISOString(),
-        transactions: transactions,
-        categories: categories
+
+        transactions,
+        categories,
+        categoryIcons,
+        categoryColors
     };
 
     try {
@@ -1256,11 +1366,10 @@ function backupKopeiki() {
 }
 
 function validateKopeikiBackup(data) {
-
     if (
         !data ||
         data.app !== "kopeiki" ||
-        data.version !== 1 ||
+        ![1, 2].includes(data.version) ||
         !Array.isArray(data.transactions) ||
         !data.categories ||
         !Array.isArray(data.categories.income) ||
@@ -1272,7 +1381,6 @@ function validateKopeikiBackup(data) {
     const ids = new Set();
 
     for (const item of data.transactions) {
-
         if (
             !item ||
             !Number.isFinite(item.id) ||
@@ -1308,7 +1416,6 @@ function validateKopeikiBackup(data) {
 }
 
 async function restoreKopeiki(file) {
-
     try {
         if (!file) return;
 
@@ -1338,16 +1445,34 @@ async function restoreKopeiki(file) {
             expense: [...backup.categories.expense]
         };
 
-        const oldTransactions = localStorage.getItem(
-            "kopeiki_transactions"
-        );
+        const restoredIcons =
+            backup.categoryIcons &&
+            typeof backup.categoryIcons === "object" &&
+            !Array.isArray(backup.categoryIcons)
+                ? backup.categoryIcons
+                : {};
 
-        const oldCategories = localStorage.getItem(
-            "kopeiki_categories"
-        );
+        const restoredColors =
+            backup.categoryColors &&
+            typeof backup.categoryColors === "object" &&
+            !Array.isArray(backup.categoryColors)
+                ? backup.categoryColors
+                : {};
+
+        const oldStorage = {};
+
+        const storageKeys = [
+            "kopeiki_transactions",
+            "kopeiki_categories",
+            "kopeiki_category_icons",
+            "kopeiki_category_colors"
+        ];
+
+        storageKeys.forEach(key => {
+            oldStorage[key] = localStorage.getItem(key);
+        });
 
         try {
-
             localStorage.setItem(
                 "kopeiki_transactions",
                 JSON.stringify(restoredTransactions)
@@ -1358,35 +1483,37 @@ async function restoreKopeiki(file) {
                 JSON.stringify(restoredCategories)
             );
 
+            localStorage.setItem(
+                "kopeiki_category_icons",
+                JSON.stringify(restoredIcons)
+            );
+
+            localStorage.setItem(
+                "kopeiki_category_colors",
+                JSON.stringify(restoredColors)
+            );
+
         } catch (error) {
-
-            try {
-                if (oldTransactions === null) {
-                    localStorage.removeItem("kopeiki_transactions");
-                } else {
-                    localStorage.setItem(
-                        "kopeiki_transactions",
-                        oldTransactions
-                    );
+            // Возвращаем прежние данные при ошибке
+            storageKeys.forEach(key => {
+                try {
+                    if (oldStorage[key] === null) {
+                        localStorage.removeItem(key);
+                    } else {
+                        localStorage.setItem(key, oldStorage[key]);
+                    }
+                } catch (rollbackError) {
+                    console.error("Ошибка возврата данных:", rollbackError);
                 }
-
-                if (oldCategories === null) {
-                    localStorage.removeItem("kopeiki_categories");
-                } else {
-                    localStorage.setItem(
-                        "kopeiki_categories",
-                        oldCategories
-                    );
-                }
-            } catch (rollbackError) {
-                console.error("Ошибка возврата данных:", rollbackError);
-            }
+            });
 
             throw error;
         }
 
         transactions = restoredTransactions;
         categories = restoredCategories;
+        categoryIcons = restoredIcons;
+        categoryColors = restoredColors;
 
         renderApp();
 
@@ -1398,7 +1525,7 @@ async function restoreKopeiki(file) {
     }
 }
 
-// Подключение кнопки резервной копии
+// Кнопка резервной копии
 document.getElementById("backupData")
     .addEventListener("click", backupKopeiki);
 
@@ -1410,9 +1537,7 @@ document.getElementById("restoreData")
         backupFileInput.click();
     });
 
-// Загрузка выбранного файла
 backupFileInput.addEventListener("change", async () => {
-
     const file = backupFileInput.files[0];
 
     if (!file) return;
@@ -1421,7 +1546,6 @@ backupFileInput.addEventListener("change", async () => {
 
     backupFileInput.value = "";
 });
-
 
 // ===================================
 // НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ
@@ -1434,10 +1558,9 @@ const navigationButtons = document.querySelectorAll(
 const appScreens = document.querySelectorAll(".app-screen");
 
 navigationButtons.forEach(button => {
-
     button.addEventListener("click", () => {
-
         const screenName = button.dataset.screen;
+
         const targetScreen = document.getElementById(
             "screen-" + screenName
         );
@@ -1468,9 +1591,7 @@ navigationButtons.forEach(button => {
             behavior: "smooth"
         });
     });
-
 });
-
 
 // ===================================
 // ПЕРВЫЙ ЗАПУСК
