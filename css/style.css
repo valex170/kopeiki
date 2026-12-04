@@ -1413,3 +1413,40 @@ button {
         padding: 7px 8px;
     }
 }
+/* МОИ КАТЕГОРИИ — КНОПКИ СНИЗУ */
+
+#categoryList .category-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Иконка, название и цвет сверху */
+#categoryList .category-icon-picker {
+    order: 1;
+}
+
+#categoryList .category-item > span {
+    order: 2;
+    flex: 1;
+}
+
+#categoryList .category-color-picker {
+    order: 3;
+}
+
+/* Кнопки отдельной строкой снизу */
+#categoryList .category-item-actions {
+    order: 4;
+    flex: 0 0 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+#categoryList .category-item-actions button {
+    flex: 1;
+    max-width: 120px;
+}
